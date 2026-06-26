@@ -1,0 +1,294 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.header { padding: 1.25rem 1.25rem 0.75rem; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.project-title { font-size: 18px; font-weight: 500; color: var(--text-primary); }
+.project-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-secondary); }
+.legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+.filters { padding: 0.75rem 1.25rem; display: flex; gap: 8px; flex-wrap: wrap; border-bottom: 0.5px solid var(--border); }
+.filter-btn { font-size: 12px; padding: 4px 12px; border-radius: 20px; border: 0.5px solid var(--border-strong); background: transparent; color: var(--text-secondary); cursor: pointer; transition: all 0.15s; }
+.filter-btn.active { background: var(--bg-accent); color: var(--text-accent); border-color: var(--border-accent); }
+.progress-bar-wrap { padding: 0.75rem 1.25rem; }
+.progress-label { font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.progress-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; background: var(--fill-accent); transition: width 0.4s ease; }
+.phase { margin: 0; }
+.phase-header { padding: 0.6rem 1.25rem; background: var(--surface-1); border-top: 0.5px solid var(--border); border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.phase-header:hover { background: var(--surface-0); }
+.phase-name { font-size: 13px; font-weight: 500; color: var(--text-primary); flex: 1; }
+.phase-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; font-weight: 400; }
+.phase-badge.doing { background: var(--bg-warning); color: var(--text-warning); }
+.phase-badge.todo { background: var(--border); color: var(--text-muted); }
+.phase-badge.done { background: var(--bg-success); color: var(--text-success); }
+.phase-toggle { font-size: 12px; color: var(--text-muted); transition: transform 0.2s; }
+.phase-toggle.open { transform: rotate(90deg); }
+.task-list { }
+.task-row { display: flex; align-items: flex-start; gap: 10px; padding: 0.7rem 1.25rem; border-bottom: 0.5px solid var(--border); transition: background 0.1s; }
+.task-row:hover { background: var(--surface-1); }
+.task-row.hidden { display: none; }
+.task-check { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid var(--border-strong); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; transition: all 0.15s; }
+.task-check:hover { border-color: var(--fill-accent); }
+.task-check.checked { background: var(--fill-accent); border-color: var(--fill-accent); }
+.task-check.checked::after { content: '✓'; color: white; font-size: 11px; font-weight: 600; }
+.task-body { flex: 1; }
+.task-name { font-size: 14px; color: var(--text-primary); line-height: 1.4; }
+.task-name.done-text { text-decoration: line-through; color: var(--text-muted); }
+.task-meta { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; align-items: center; }
+.task-owner { font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--surface-1); border: 0.5px solid var(--border); color: var(--text-secondary); }
+.task-tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+.tag-web { background: #E6F1FB; color: #0C447C; }
+.tag-infra { background: #EEEDFE; color: #3C3489; }
+.tag-devops { background: #E1F5EE; color: #085041; }
+.tag-data { background: #FAEEDA; color: #633806; }
+.tag-testing { background: #FAECE7; color: #712B13; }
+.task-date { font-size: 11px; color: var(--text-muted); }
+.priority-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+.p-high { background: var(--text-danger); }
+.p-med { background: var(--text-warning); }
+.p-low { background: var(--text-muted); }
+.add-task-row { padding: 0.5rem 1.25rem; display: flex; gap: 8px; border-bottom: 0.5px solid var(--border); }
+.add-input { flex: 1; font-size: 13px; padding: 6px 10px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--surface-2); color: var(--text-primary); }
+.add-input:focus { outline: none; border-color: var(--fill-accent); }
+.add-btn { font-size: 12px; padding: 6px 14px; border-radius: var(--radius); border: 0.5px solid var(--border-strong); background: transparent; color: var(--text-secondary); cursor: pointer; }
+.add-btn:hover { background: var(--surface-1); }
+.footer { padding: 0.75rem 1.25rem; font-size: 12px; color: var(--text-muted); border-top: 0.5px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+.footer-updated { }
+.export-btn { font-size: 12px; padding: 4px 12px; border-radius: var(--radius); border: 0.5px solid var(--border-strong); background: transparent; color: var(--text-secondary); cursor: pointer; }
+.export-btn:hover { background: var(--surface-1); }
+</style>
+
+<h2 class="sr-only">AlwaysON project roadmap timeline — interactive task tracker for the team</h2>
+
+<div class="header">
+  <div>
+    <div class="project-title">AlwaysON — project roadmap</div>
+    <div class="project-sub">Last reviewed: 25 Jun 2026 &nbsp;·&nbsp; Lead: Edwin</div>
+  </div>
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:#E24B4A"></div> High priority</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div> Medium</div>
+    <div class="legend-item"><div class="legend-dot" style="background:#B4B2A9"></div> Low</div>
+  </div>
+</div>
+
+<div class="filters">
+  <button class="filter-btn active" onclick="filterTasks('all', this)">All tasks</button>
+  <button class="filter-btn" onclick="filterTasks('web', this)">Website</button>
+  <button class="filter-btn" onclick="filterTasks('infra', this)">Infrastructure</button>
+  <button class="filter-btn" onclick="filterTasks('devops', this)">DevOps</button>
+  <button class="filter-btn" onclick="filterTasks('data', this)">Data</button>
+  <button class="filter-btn" onclick="filterTasks('testing', this)">Testing</button>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-label"><span id="progress-text">0 of 0 tasks complete</span><span id="progress-pct">0%</span></div>
+  <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+</div>
+
+<div id="phases-container"></div>
+
+<div class="footer">
+  <span class="footer-updated" id="footer-time">Loading…</span>
+  <button class="export-btn" onclick="sendPrompt('Export the AlwaysON timeline as a formatted markdown table')"><i class="ti ti-download" aria-hidden="true"></i> Export as markdown</button>
+</div>
+
+<script>
+const phases = [
+  {
+    id: 'website',
+    name: 'Phase 1 — website completion',
+    status: 'doing',
+    tasks: [
+      { id: 'w1', name: 'Waitlist page: location capture on registration', owner: 'Dev (full-stack)', tag: 'web', priority: 'high', date: 'Due: 30 Jun', done: false },
+      { id: 'w2', name: '"Coming soon to [city]" page for non-Abuja users', owner: 'Dev (full-stack)', tag: 'web', priority: 'high', date: 'Due: 30 Jun', done: false },
+      { id: 'w3', name: 'Savings calculator — long-run projection math', owner: 'Dev (full-stack)', tag: 'web', priority: 'high', date: 'Due: 2 Jul', done: false },
+      { id: 'w4', name: '20% initial payment display on savings screen', owner: 'Dev (full-stack)', tag: 'web', priority: 'high', date: 'Due: 2 Jul', done: false },
+      { id: 'w5', name: 'Internal website review & sign-off', owner: 'Edwin', tag: 'web', priority: 'med', date: 'Due: 5 Jul', done: false },
+    ]
+  },
+  {
+    id: 'infra',
+    name: 'Phase 2 — infrastructure setup',
+    status: 'todo',
+    tasks: [
+      { id: 'i1', name: 'Create and configure AWS account', owner: 'Kenechukwu', tag: 'infra', priority: 'high', date: 'Due: 5 Jul', done: false },
+      { id: 'i2', name: 'Define scalable IT architecture (current + growth plan)', owner: 'Shalom', tag: 'infra', priority: 'high', date: 'Due: 8 Jul', done: false },
+      { id: 'i3', name: 'Select core AWS services (compute, storage, networking)', owner: 'Shalom', tag: 'infra', priority: 'high', date: 'Due: 8 Jul', done: false },
+      { id: 'i4', name: 'Set up dev, staging, and production environments', owner: 'Kenechukwu / Godswill', tag: 'devops', priority: 'high', date: 'Due: 12 Jul', done: false },
+      { id: 'i5', name: 'CI/CD pipeline configuration', owner: 'Godswill', tag: 'devops', priority: 'med', date: 'Due: 14 Jul', done: false },
+      { id: 'i6', name: 'IAM roles, access policies, and security baseline', owner: 'Kenechukwu', tag: 'devops', priority: 'high', date: 'Due: 14 Jul', done: false },
+    ]
+  },
+  {
+    id: 'data',
+    name: 'Phase 3 — data engineering',
+    status: 'todo',
+    tasks: [
+      { id: 'd1', name: 'Define data model and schema for AlwaysON', owner: 'Edwin / Awal', tag: 'data', priority: 'high', date: 'Due: 16 Jul', done: false },
+      { id: 'd2', name: 'Set up data pipelines (ingestion + transformation)', owner: 'Awal / Shalom', tag: 'data', priority: 'high', date: 'Due: 20 Jul', done: false },
+      { id: 'd3', name: 'Database provisioning on AWS (RDS / DynamoDB TBD)', owner: 'Shalom', tag: 'data', priority: 'med', date: 'Due: 20 Jul', done: false },
+      { id: 'd4', name: 'Data governance and backup strategy', owner: 'Edwin', tag: 'data', priority: 'med', date: 'Due: 23 Jul', done: false },
+    ]
+  },
+  {
+    id: 'prototype',
+    name: 'Phase 4 — prototype & testing',
+    status: 'todo',
+    tasks: [
+      { id: 't1', name: 'Deploy prototype to staging environment', owner: 'Kenechukwu / Godswill', tag: 'testing', priority: 'high', date: 'Due: 25 Jul', done: false },
+      { id: 't2', name: 'End-to-end functional testing (all user flows)', owner: 'Edwin', tag: 'testing', priority: 'high', date: 'Due: 28 Jul', done: false },
+      { id: 't3', name: 'Load and scalability testing on AWS', owner: 'Kenechukwu', tag: 'testing', priority: 'high', date: 'Due: 30 Jul', done: false },
+      { id: 't4', name: 'Bug fixes and iteration', owner: 'Dev (full-stack) / team', tag: 'testing', priority: 'med', date: 'Due: 4 Aug', done: false },
+      { id: 't5', name: 'Final review and go-live approval', owner: 'Edwin', tag: 'testing', priority: 'high', date: 'Due: 8 Aug', done: false },
+    ]
+  }
+];
+
+const tagColors = { web: 'tag-web', infra: 'tag-infra', devops: 'tag-devops', data: 'tag-data', testing: 'tag-testing' };
+const tagLabels = { web: 'Website', infra: 'Infrastructure', devops: 'DevOps', data: 'Data', testing: 'Testing' };
+const priorityClass = { high: 'p-high', med: 'p-med', low: 'p-low' };
+
+let taskState = {};
+phases.forEach(p => p.tasks.forEach(t => { taskState[t.id] = t.done; }));
+
+try {
+  const saved = localStorage.getItem('alwayson_tasks');
+  if (saved) taskState = { ...taskState, ...JSON.parse(saved) };
+} catch(e) {}
+
+function save() {
+  try { localStorage.setItem('alwayson_tasks', JSON.stringify(taskState)); } catch(e) {}
+}
+
+function renderAll() {
+  const container = document.getElementById('phases-container');
+  container.innerHTML = '';
+  phases.forEach(ph => {
+    const phaseEl = document.createElement('div');
+    phaseEl.className = 'phase';
+    phaseEl.id = 'phase-' + ph.id;
+
+    const header = document.createElement('div');
+    header.className = 'phase-header';
+    const doneCount = ph.tasks.filter(t => taskState[t.id]).length;
+    const statusLabel = doneCount === ph.tasks.length ? 'done' : ph.status;
+    header.innerHTML = `
+      <span class="phase-toggle open" id="toggle-${ph.id}">&#9654;</span>
+      <span class="phase-name">${ph.name}</span>
+      <span style="font-size:12px;color:var(--text-muted)">${doneCount}/${ph.tasks.length}</span>
+      <span class="phase-badge ${statusLabel}">${statusLabel === 'done' ? 'Complete' : statusLabel === 'doing' ? 'In progress' : 'Not started'}</span>
+    `;
+    header.onclick = () => togglePhase(ph.id);
+    phaseEl.appendChild(header);
+
+    const taskList = document.createElement('div');
+    taskList.className = 'task-list';
+    taskList.id = 'tasklist-' + ph.id;
+
+    ph.tasks.forEach(t => {
+      const row = document.createElement('div');
+      row.className = 'task-row';
+      row.dataset.tag = t.tag;
+      row.dataset.id = t.id;
+      const checked = taskState[t.id];
+      row.innerHTML = `
+        <div class="priority-dot ${priorityClass[t.priority]}"></div>
+        <div class="task-check ${checked ? 'checked' : ''}" onclick="toggleTask('${t.id}', this)" role="checkbox" aria-checked="${checked}" aria-label="Mark ${t.name} complete" tabindex="0"></div>
+        <div class="task-body">
+          <div class="task-name ${checked ? 'done-text' : ''}">${t.name}</div>
+          <div class="task-meta">
+            <span class="task-owner">${t.owner}</span>
+            <span class="task-tag ${tagColors[t.tag]}">${tagLabels[t.tag]}</span>
+            <span class="task-date">${t.date}</span>
+          </div>
+        </div>
+      `;
+      taskList.appendChild(row);
+    });
+
+    const addRow = document.createElement('div');
+    addRow.className = 'add-task-row';
+    addRow.innerHTML = `<input class="add-input" placeholder="Add a task to this phase…" id="add-${ph.id}" onkeydown="if(event.key==='Enter')addTask('${ph.id}')"><button class="add-btn" onclick="addTask('${ph.id}')">+ Add</button>`;
+    taskList.appendChild(addRow);
+
+    phaseEl.appendChild(taskList);
+    container.appendChild(phaseEl);
+  });
+  updateProgress();
+  updateFooter();
+}
+
+function togglePhase(id) {
+  const list = document.getElementById('tasklist-' + id);
+  const toggle = document.getElementById('toggle-' + id);
+  const isOpen = list.style.display !== 'none';
+  list.style.display = isOpen ? 'none' : '';
+  toggle.classList.toggle('open', !isOpen);
+}
+
+function toggleTask(id, el) {
+  taskState[id] = !taskState[id];
+  save();
+  const row = el.closest('.task-row');
+  el.classList.toggle('checked', taskState[id]);
+  el.setAttribute('aria-checked', taskState[id]);
+  row.querySelector('.task-name').classList.toggle('done-text', taskState[id]);
+  updateProgress();
+  updatePhaseStatus(id);
+  updateFooter();
+}
+
+function updatePhaseStatus(taskId) {
+  phases.forEach(ph => {
+    if (!ph.tasks.find(t => t.id === taskId)) return;
+    const doneCount = ph.tasks.filter(t => taskState[t.id]).length;
+    const badge = document.querySelector(`#phase-${ph.id} .phase-badge`);
+    if (!badge) return;
+    const statusLabel = doneCount === ph.tasks.length ? 'done' : ph.status;
+    badge.className = 'phase-badge ' + statusLabel;
+    badge.textContent = statusLabel === 'done' ? 'Complete' : statusLabel === 'doing' ? 'In progress' : 'Not started';
+    const cnt = document.querySelector(`#phase-${ph.id} .phase-header span[style]`);
+    if (cnt) cnt.textContent = `${doneCount}/${ph.tasks.length}`;
+  });
+}
+
+function updateProgress() {
+  const allIds = phases.flatMap(p => p.tasks.map(t => t.id));
+  const done = allIds.filter(id => taskState[id]).length;
+  const total = allIds.length;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  document.getElementById('progress-text').textContent = `${done} of ${total} tasks complete`;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function filterTasks(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.task-row').forEach(row => {
+    row.classList.toggle('hidden', tag !== 'all' && row.dataset.tag !== tag);
+  });
+}
+
+function addTask(phaseId) {
+  const input = document.getElementById('add-' + phaseId);
+  const val = input.value.trim();
+  if (!val) return;
+  const ph = phases.find(p => p.id === phaseId);
+  const newId = 'custom-' + Date.now();
+  ph.tasks.push({ id: newId, name: val, owner: 'TBD', tag: phaseId === 'website' ? 'web' : phaseId === 'infra' ? 'infra' : phaseId === 'data' ? 'data' : 'testing', priority: 'med', date: 'Date TBD', done: false });
+  taskState[newId] = false;
+  save();
+  renderAll();
+}
+
+function updateFooter() {
+  const now = new Date();
+  document.getElementById('footer-time').textContent = 'Updated ' + now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+renderAll();
+</script>
